@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sosyal İpucu Yarışması</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg-deep:#14172C;
+    --bg-panel:#1F2347;
+    --bg-panel-2:#262B54;
+    --border-soft:#33386A;
+    --accent-gold:#F2C14E;
+    --accent-gold-dim:#F2C14E22;
+    --text-cream:#F5EFE0;
+    --text-muted:#ABAAC8;
+    --correct:#6FCF97;
+    --correct-bg:#1C3B2E;
+    --wrong:#F2967D;
+    --wrong-bg:#3B2320;
+    --radius:16px;
+  }
+  @media (prefers-reduced-motion: reduce){
+    *{ animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+  }
+  *{ box-sizing:border-box; }
+  html,body{
+    margin:0; padding:0; min-height:100vh;
+    background:var(--bg-deep);
+    color:var(--text-cream);
+    font-family:'Inter', system-ui, sans-serif;
+  }
+  body{
+    position:relative;
+    overflow-x:hidden;
+    display:flex; justify-content:center;
+    padding:2.5rem 1.25rem 4rem;
+  }
+  body::before, body::after{
+    content:"";
+    position:fixed; top:0; bottom:0; width:120px;
+    background:repeating-linear-gradient(90deg, #24284c 0px, #24284c 14px, #1a1d38 14px, #1a1d38 28px);
+    opacity:0.35;
+    z-index:0;
+  }
+  body::before{ left:0; }
+  body::after{ right:0; }
+  .stage{
+    position:relative; z-index:1;
+    width:100%; max-width:640px;
+  }
+  h1,h2,h3, .display{
+    font-family:'Baloo 2', system-ui, sans-serif;
+    font-weight:600;
+    margin:0;
+  }
+  .eyebrow{
+    font-size:13px; letter-spacing:0.08em; text-transform:uppercase;
+    color:var(--accent-gold); font-weight:600; margin-bottom:6px;
+  }
+
+  /* ---------- START SCREEN ---------- */
+  #start-screen{ text-align:center; padding-top:2rem; }
+  .spotlight-wrap{
+    position:relative; width:220px; height:220px; margin:0 auto 1.5rem;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .spotlight-glow{
+    position:absolute; inset:0; border-radius:50%;
+    background:radial-gradient(circle, var(--accent-gold-dim) 0%, transparent 70%);
+  }
+  .spotlight-ring{
+    width:150px; height:150px; border-radius:50%;
+    border:3px solid var(--accent-gold);
+    display:flex; align-items:center; justify-content:center;
+    background:var(--bg-panel);
+  }
+  .spotlight-ring i{ font-size:56px; color:var(--accent-gold); }
+  #start-screen h1{ font-size:30px; line-height:1.3; margin-bottom:0.75rem; }
+  #start-screen p{ font-size:15px; line-height:1.7; color:var(--text-muted); max-width:440px; margin:0 auto 1.75rem; }
+  .skill-chip-row{ display:flex; flex-wrap:wrap; gap:6px; justify-content:center; margin-bottom:2rem; }
+  .skill-chip{
+    font-size:12px; padding:4px 10px; border-radius:999px;
+    background:var(--bg-panel-2); color:var(--text-muted); border:0.5px solid var(--border-soft);
+  }
+  .big-btn{
+    font-family:'Baloo 2', sans-serif; font-size:18px; font-weight:600;
+    color:#1B1200; background:var(--accent-gold);
+    border:none; border-radius:999px; padding:14px 38px;
+    cursor:pointer; transition:transform .15s ease, box-shadow .15s ease;
+    box-shadow:0 4px 0 #b8871e;
+  }
+  .big-btn:hover{ transform:translateY(-2px); }
+  .big-btn:active{ transform:translateY(2px); box-shadow:0 1px 0 #b8871e; }
+
+  /* ---------- GAME HEADER ---------- */
+  #game-screen{ display:none; }
+  .hud{
+    display:flex; align-items:center; justify-content:space-between;
+    margin-bottom:1.25rem; gap:12px; flex-wrap:wrap;
+  }
+  .hud-stat{
+    display:flex; align-items:center; gap:8px;
+    background:var(--bg-panel); border:0.5px solid var(--border-soft);
+    border-radius:12px; padding:8px 14px;
+  }
+  .hud-stat i{ color:var(--accent-gold); font-size:18px; }
+  .hud-stat span{ font-size:14px; font-weight:600; }
+  .hud-stat .label{ font-size:11px; color:var(--text-muted); font-weight:400; display:block; }
+
+  .progress-track{
+    height:8px; border-radius:999px; background:var(--bg-panel);
+    overflow:hidden; margin-bottom:0.5rem; border:0.5px solid var(--border-soft);
+  }
+  .progress-fill{
+    height:100%; background:linear-gradient(90deg, var(--accent-gold), #f7dd8f);
+    width:0%; transition:width .4s ease;
+  }
+  .progress-caption{
+    display:flex; justify-content:space-between; font-size:12px; color:var(--text-muted);
+    margin-bottom:1.5rem;
+  }
+
+  /* ---------- QUESTION CARD ---------- */
+  .q-card{
+    background:var(--bg-panel); border:0.5px solid var(--border-soft);
+    border-radius:var(--radius); padding:1.5rem;
+    animation:riseIn .35s ease;
+  }
+  @keyframes riseIn{ from{ opacity:0; transform:translateY(8px);} to{opacity:1; transform:translateY(0);} }
+  .part-badge{
+    display:inline-block; font-size:12px; font-weight:600; color:var(--accent-gold);
+    background:var(--accent-gold-dim); padding:4px 12px; border-radius:999px; margin-bottom:1rem;
+  }
+  .scenario{ font-size:15.5px; line-height:1.75; margin:0 0 1rem; }
+  .question{ font-size:14.5px; font-weight:600; color:var(--text-muted); margin:0 0 1.1rem; }
+
+  .options{ display:flex; flex-direction:column; gap:10px; }
+  .opt-btn{
+    display:flex; align-items:flex-start; gap:12px;
+    text-align:left; width:100%;
+    background:var(--bg-panel-2); border:1.5px solid var(--border-soft);
+    border-radius:12px; padding:12px 14px;
+    color:var(--text-cream); font-size:14.5px; line-height:1.6;
+    cursor:pointer; transition:border-color .15s ease, background .15s ease;
+    font-family:inherit;
+  }
+  .opt-btn:hover:not(:disabled){ border-color:var(--accent-gold); }
+  .opt-btn:disabled{ cursor:default; }
+  .opt-letter{
+    flex-shrink:0; width:26px; height:26px; border-radius:50%;
+    background:var(--bg-deep); color:var(--text-muted);
+    display:flex; align-items:center; justify-content:center;
+    font-family:'Baloo 2', sans-serif; font-weight:600; font-size:13px;
+  }
+  .opt-btn.is-correct{ border-color:var(--correct); background:var(--correct-bg); }
+  .opt-btn.is-correct .opt-letter{ background:var(--correct); color:#0D2418; }
+  .opt-btn.is-wrong{ border-color:var(--wrong); background:var(--wrong-bg); }
+  .opt-btn.is-wrong .opt-letter{ background:var(--wrong); color:#3B1000; }
+
+  .feedback{
+    margin-top:1.1rem; padding:1rem 1.1rem; border-radius:12px;
+    font-size:14px; line-height:1.7; animation:riseIn .3s ease;
+  }
+  .feedback.correct{ background:var(--correct-bg); border:0.5px solid var(--correct); }
+  .feedback.wrong{ background:var(--wrong-bg); border:0.5px solid var(--wrong); }
+  .feedback-title{ font-family:'Baloo 2', sans-serif; font-weight:600; font-size:15px; margin-bottom:2px; }
+  .feedback-skill{ font-size:12.5px; text-transform:uppercase; letter-spacing:0.05em; opacity:0.85; margin-bottom:6px; }
+
+  .next-row{ margin-top:1.25rem; display:flex; justify-content:flex-end; }
+  .next-btn{
+    font-family:'Baloo 2', sans-serif; font-weight:600; font-size:15px;
+    background:var(--accent-gold); color:#1B1200; border:none;
+    border-radius:999px; padding:10px 22px; cursor:pointer;
+    box-shadow:0 3px 0 #b8871e; transition:transform .15s ease;
+  }
+  .next-btn:hover{ transform:translateY(-1px); }
+
+  /* streak toast */
+  #streak-toast{
+    position:fixed; top:24px; left:50%; transform:translateX(-50%) translateY(-20px);
+    background:var(--accent-gold); color:#1B1200; font-family:'Baloo 2', sans-serif;
+    font-weight:600; font-size:14px; padding:10px 20px; border-radius:999px;
+    opacity:0; transition:opacity .3s ease, transform .3s ease; z-index:10;
+    display:flex; align-items:center; gap:8px;
+  }
+  #streak-toast.show{ opacity:1; transform:translateX(-50%) translateY(0); }
+
+  /* ---------- RESULT SCREEN ---------- */
+  #result-screen{ display:none; text-align:center; }
+  .result-ring{
+    width:160px; height:160px; border-radius:50%; margin:0 auto 1.25rem;
+    border:6px solid var(--accent-gold); background:var(--bg-panel);
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+  }
+  .result-ring .score-num{ font-family:'Baloo 2', sans-serif; font-size:34px; font-weight:700; }
+  .result-ring .score-den{ font-size:13px; color:var(--text-muted); }
+  #result-screen h2{ font-size:22px; margin-bottom:0.5rem; }
+  #result-msg{ font-size:14.5px; color:var(--text-muted); line-height:1.7; max-width:440px; margin:0 auto 1.75rem; }
+
+  .review-box{
+    text-align:left; background:var(--bg-panel); border:0.5px solid var(--border-soft);
+    border-radius:var(--radius); padding:1.25rem 1.5rem; margin-bottom:1.75rem;
+  }
+  .review-box h3{ font-size:15px; margin-bottom:10px; }
+  .review-row{
+    display:flex; justify-content:space-between; align-items:center;
+    padding:8px 0; border-bottom:0.5px solid var(--border-soft); font-size:14px;
+  }
+  .review-row:last-child{ border-bottom:none; }
+  .review-count{
+    font-size:12px; padding:2px 10px; border-radius:999px;
+    background:var(--wrong-bg); color:var(--wrong); font-weight:600;
+  }
+  .all-good{ font-size:14px; color:var(--correct); }
+
+  .btn-row{ display:flex; gap:12px; justify-content:center; flex-wrap:wrap; }
+  .ghost-btn{
+    font-family:'Baloo 2', sans-serif; font-weight:600; font-size:15px;
+    background:transparent; color:var(--text-cream); border:1.5px solid var(--border-soft);
+    border-radius:999px; padding:10px 22px; cursor:pointer;
+  }
+  .ghost-btn:hover{ border-color:var(--accent-gold); }
+
+  @media (max-width:480px){
+    body::before, body::after{ width:36px; }
+    .spotlight-ring{ width:120px; height:120px; }
+    .spotlight-wrap{ width:180px; height:180px; }
+  }
+</style>
+</head>
+<body>
+<div class="stage">
+
+  <div id="start-screen">
+    <div class="spotlight-wrap">
+      <div class="spotlight-glow"></div>
+      <div class="spotlight-ring"><i class="ti ti-drama-masks">🎭</i></div>
+    </div>
+    <div class="eyebrow">Bir sahne yarışması</div>
+    <h1>Sosyal İpucu Yarışması</h1>
+    <p>Küçük sahnelerde neler oluyor, bulmaya hazır mısın? Her sahnede bir durum anlatılır, sen de üç seçenekten doğrusunu seçersin. Her cevaptan sonra o sahnede hangi becerinin kullanıldığı ve ne anlatılmak istendiği açıklanır.</p>
+    <div class="skill-chip-row">
+      <span class="skill-chip">yalan</span><span class="skill-chip">beyaz yalan</span><span class="skill-chip">ikna</span>
+      <span class="skill-chip">yanlış anlama</span><span class="skill-chip">blöf</span><span class="skill-chip">hile</span>
+      <span class="skill-chip">şaka</span><span class="skill-chip">eşek şakası</span><span class="skill-chip">karşıt duygular</span>
+      <span class="skill-chip">iğneleme</span><span class="skill-chip">ironi</span><span class="skill-chip">ima</span>
+      <span class="skill-chip">metafor</span><span class="skill-chip">benzetme</span><span class="skill-chip">atasözü / deyim</span>
+      <span class="skill-chip">gaf</span>
+    </div>
+    <button class="big-btn" onclick="startGame()">Sahneye çık</button>
+  </div>
+
+  <div id="game-screen">
+    <div class="hud">
+      <div class="hud-stat"><i>⭐</i><div><span id="score-val">0</span><span class="label">puan</span></div></div>
+      <div class="hud-stat"><i>🔥</i><div><span id="streak-val">0</span><span class="label">seri</span></div></div>
+      <div class="hud-stat"><span id="part-label">Bölüm 1</span></div>
+    </div>
+    <div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div>
+    <div class="progress-caption"><span id="progress-text">Soru 1 / 60</span><span id="progress-pct">0%</span></div>
+
+    <div class="q-card">
+      <span class="part-badge" id="part-badge">Bölüm 1</span>
+      <p class="scenario" id="scenario-text"></p>
+      <p class="question" id="question-text"></p>
+      <div class="options" id="options-wrap"></div>
+      <div id="feedback-wrap"></div>
+      <div class="next-row" id="next-row" style="display:none;">
+        <button class="next-btn" id="next-btn">Sonraki sahne →</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="result-screen">
+    <div class="result-ring">
+      <div class="score-num" id="final-score">0</div>
+      <div class="score-den" id="final-den">/ 60 doğru</div>
+    </div>
+    <h2 id="result-title">Yarışma bitti</h2>
+    <p id="result-msg"></p>
+    <div class="review-box">
+      <h3>Tekrar edilebilecek beceriler</h3>
+      <div id="review-list"></div>
+    </div>
+    <div class="btn-row">
+      <button class="big-btn" onclick="restartGame()">Yeniden oyna</button>
+    </div>
+  </div>
+
+</div>
+
+<div id="streak-toast">🏅 <span id="streak-toast-text"></span></div>
+
+<script>
+const questions = [
+{skill:"Beyaz yalan", scenario:"Ayşe, arkadaşının çizdiği resmi hiç beğenmedi ama arkadaşı çok heyecanlıydı. Ayşe 'Çok güzel olmuş, ellerine sağlık' dedi.", question:"Ayşe neden böyle söyledi?", options:["Çünkü resmi gerçekten çok beğendi","Çünkü arkadaşını üzmek istemedi, onun duygularını korumak istedi","Çünkü resmi iyi göremedi"], correct:1, explain:"Beyaz yalan, birini kırmamak veya üzmemek için söylenen, kötü niyet taşımayan küçük bir yalandır. Ayşe'nin gerçek düşüncesi farklı olsa da, arkadaşının duygusunu korumayı seçmiştir."},
+{skill:"Yalan", scenario:"Can, annesinin sevdiği vazoyu kırdı. Annesi 'Vazoyu kim kırdı?' diye sorunca Can 'Bilmiyorum, ben görmedim' dedi. Oysa vazoyu kıran kendisiydi.", question:"Can'ın söylediği neydi?", options:["Bir beyaz yalan, çünkü annesini üzmek istemedi","Bir yalan, çünkü kendini kurtarmak için gerçeği sakladı","Bir şaka, çünkü espri yapıyordu"], correct:1, explain:"Beyaz yalandan farkı, başkasının duygusunu korumak için değil, kendi çıkarı için (cezadan kaçmak) gerçeği gizlemesidir. Bu doğrudan bir yalandır."},
+{skill:"İkna", scenario:"Mert, arkadaşına 'Bu filmi izlemeliyiz, hem çok komik hem de en sevdiğin oyuncu oynuyor, eminim çok eğleneceksin' diyor.", question:"Mert ne yapmaya çalışıyor?", options:["Arkadaşını bir fikre inandırmaya, onu bir şeye yönlendirmeye çalışıyor","Arkadaşına yalan söylüyor","Arkadaşıyla dalga geçiyor"], correct:0, explain:"İkna, birine sebepler ve olumlu yönler sunarak onu bir düşünceye veya davranışa yönlendirmeye çalışmaktır. Mert, gerçek nedenler sunarak arkadaşını filme ikna etmeye çalışıyor."},
+{skill:"Yanlış anlama", scenario:"Öğretmen 'Yarın kitaplarınızı getirin' dedi. Ali bunu 'Yarın okula gelmeyecekmişiz' diye anladı ve okula gitmedi.", question:"Burada ne oldu?", options:["Ali kasıtlı olarak yalan söyledi","Ali öğretmeni kandırdı","Ali söyleneni yanlış anladı, kasıtlı bir şey yapmadı"], correct:2, explain:"Yanlış anlamada kimse kandırmaya çalışmaz; bir kişi söyleneni, karşı tarafın kastettiğinden farklı şekilde algılar. Ali'nin niyeti kötü değildi, sadece cümleyi yanlış yorumladı."},
+{skill:"Blöf", scenario:"Kart oyununda Zeynep'in elinde zayıf kartlar var ama 'Bende çok güçlü kartlar var, pes etseniz iyi olur' diyerek kendinden emin görünüyor.", question:"Zeynep ne yapıyor?", options:["Blöf yapıyor, rakiplerini yanıltmak için olduğundan güçlü görünmeye çalışıyor","Gerçeği söylüyor","Arkadaşlarına iğneleme yapıyor"], correct:0, explain:"Blöf, özellikle oyun gibi ortamlarda, gerçek durumun tersini göstererek karşı tarafı yanıltmaya çalışmaktır. Zeynep zayıf olduğu halde güçlüymüş gibi davranarak rakiplerini caydırmaya çalışıyor."},
+{skill:"Hile", scenario:"Sınavda Burak, yanındaki arkadaşının kağıdına gizlice bakarak cevapları kopyaladı.", question:"Burak ne yaptı?", options:["Hile yaptı, kurallara uymadan haksız bir avantaj elde etti","İkna etti","Yanlış anladı"], correct:0, explain:"Hile, bir kuralı veya sistemi haksız yere kendi lehine kullanmaktır. Burak sınav kurallarını çiğneyerek haksız avantaj elde etmeye çalışmıştır."},
+{skill:"Şaka", scenario:"Deniz arkadaşına gülerek 'Bugün derste o kadar çok esnedin ki öğretmen sana uyku hapı mı verdi diye sordu' dedi. İkisi de güldü.", question:"Deniz ne yapıyor?", options:["Arkadaşını kandırmaya çalışıyor","Eğlenmek için espri yapıyor, kimseyi kırmak istemiyor","Arkadaşına iğneleyici bir söz söylüyor"], correct:1, explain:"Şaka, iki tarafın da eğlenmesi için yapılan, kötü niyet taşımayan komik bir söz veya davranıştır. Amaç güldürmek, kırmak değildir."},
+{skill:"Eşek şakası", scenario:"Arkadaşlar, Emre'nin sandalyesinin altına gizlice bir düdük yerleştirdiler; Emre oturunca yüksek sesle düdük çaldı ve herkes şaşkın Emre'ye gülerek bunun bir şaka olduğunu söyledi.", question:"Bu ne tür bir şakadır?", options:["Beyaz yalan","Eşek şakası, birine sürpriz yapılan ve genelde onu şaşırtan pratik bir şaka","Blöf"], correct:1, explain:"Eşek şakasında kişiye önceden haber verilmeden, onu şaşırtacak küçük bir tuzak veya sürpriz hazırlanır. Amaç eğlenmektir."},
+{skill:"Karşıt duygular", scenario:"Elif, en sevdiği yaz kampına gidecek ama aynı gün en iyi arkadaşının doğum günü partisi var. Elif hem kampa gitmek için heyecanlı hem de partiyi kaçıracağı için üzgün.", question:"Elif'te neler oluyor?", options:["Elif kararsız olduğu için yalan söylüyor","Elif aynı anda birbirine zıt iki duygu birden hissediyor","Elif kimseyi dinlemiyor"], correct:1, explain:"Bir kişi aynı olay karşısında aynı anda hem olumlu hem olumsuz duygular hissedebilir. Bu normaldir ve genellikle olayın hem iyi hem kötü bir yönü olduğunda ortaya çıkar."},
+{skill:"İğneleme", scenario:"Toplantıya yarım saat geç gelen arkadaşına biri 'Vay, tam vaktinde geldin' der ama sesi soğuk ve rahatsız bir tonla çıkar.", question:"Bu sözde ne oluyor?", options:["Kişi gerçekten arkadaşının vaktinde geldiğini düşünüyor","Kişi, tam tersini kastederek arkadaşını küçük bir sitemle eleştiriyor, yani iğneleme yapıyor","Kişi arkadaşıyla şaka yapıyor, ikisi de gülüyor"], correct:1, explain:"İğnelemede söylenen söz, söyleyenin gerçek düşüncesinin tam tersidir ve genellikle hafif bir eleştiri veya rahatsızlık taşır. Ton genelde soğuktur, şakadaki gibi sıcak ve eğlenceli değildir."},
+{skill:"İroni", scenario:"İtfaiye binası yanarken haberde 'İtfaiye binasında yangın söndürülemedi' başlığı çıktı.", question:"Burada dikkat çeken şey nedir?", options:["Bu bir tesadüf, dikkat çekici bir şey yok","Beklenenin tam tersi bir durum oluşmuş, bu duruma ironi denir","Bu bir yalan haberdir"], correct:1, explain:"İronide, olması beklenenle gerçekte olan arasında şaşırtıcı bir zıtlık vardır. İtfaiyenin yangın söndürmesi beklenirken kendi binasının yanması beklenenin tam tersidir."},
+{skill:"İma", scenario:"Anne, dağınık odaya bakıp oğluna 'Bu oda kendi kendine mi toplanacak acaba?' diye soruyor.", question:"Anne aslında ne demek istiyor?", options:["Gerçekten odanın kendi kendine toplanıp toplanmayacağını merak ediyor","Doğrudan söylemeden, oğlunun odayı toplamasını istediğini ima ediyor","Oğluyla şaka yapıyor, ciddi değil"], correct:1, explain:"İmada kişi isteğini açıkça söylemez, dolaylı bir şekilde anlatır. Karşı tarafın satır aralarını okuyup asıl kastedileni anlaması beklenir."},
+{skill:"Metafor", scenario:"Öğretmen bir öğrenci için 'Sen bu sınıfın güneşisin' dedi.", question:"Öğretmen ne demek istiyor?", options:["Öğrenci gerçekten sıcaklık yayan bir gök cismi","Öğrenci sınıfa neşe ve enerji getiriyor, doğrudan söylemek yerine benzetme yapılmış","Öğrenci derste çok terliyor"], correct:1, explain:"Metaforda bir şey, başka bir şeye 'gibi' kelimesi kullanılmadan doğrudan benzetilir. 'Güneşisin' sözü öğrencinin sınıfa kattığı olumlu enerjiyi anlatmak için kullanılmıştır."},
+{skill:"Benzetme", scenario:"Baba, çocuğu için 'Bu çocuk tavşan gibi hızlı koşuyor' dedi.", question:"Bu cümlede ne yapılıyor?", options:["Çocuk gerçekten tavşana dönüşüyor","İki şey 'gibi' kelimesiyle karşılaştırılıyor, yani benzetme yapılıyor","Baba çocuğuna iğneleme yapıyor"], correct:1, explain:"Benzetmede iki farklı şey 'gibi', 'kadar' gibi kelimelerle açıkça karşılaştırılır. Metafordan farkı, benzetmede karşılaştırmanın açıkça belirtilmesidir."},
+{skill:"Atasözü/deyim", scenario:"Arkadaşı sınava hiç çalışmadan girmek isteyen birine 'Damlaya damlaya göl olur, biraz da olsa çalışsan iyi olur' dedi.", question:"Bu sözün anlamı nedir?", options:["Gerçekten damlalardan göl oluştuğunu anlatıyor","Küçük küçük çabaların zamanla büyük bir sonuç getireceğini anlatan bir atasözü kullanılıyor","Arkadaşına şaka yapıyor"], correct:1, explain:"Atasözleri, kelimelerin gerçek anlamından farklı, toplumca kabul edilmiş ortak bir anlam taşıyan kalıplaşmış sözlerdir. Burada küçük çabaların birikeceği anlatılmak isteniyor."},
+{skill:"Gaf", scenario:"Kilolu bir kadına, onun yanında yeni tanıştığı biri 'Hamile misiniz?' diye sordu. Kadın hamile değildi ve çok utandı.", question:"Bu durumda ne oldu?", options:["Kişi kasıtlı olarak kadını kırmak istedi","Kişi düşünmeden, istemeden söylediği bir sözle karşısındakini utandırdı, yani gaf yaptı","Kişi iğneleme yaptı"], correct:1, explain:"Gaf, kişinin kötü niyeti olmadan, düşünmeden söylediği, karşısındakini utandıran bir sözdür. Kasıt yoktur, sonradan fark edilir."},
+{skill:"Yanlış anlama", scenario:"Arkadaşı 'Akşam sinemaya gidelim mi?' diye sordu, diğer arkadaş 'Olur' dedi ama nereye gideceklerini belirtmedi. Sinemaya giden arkadaş yanlış salonda bekledi çünkü ikisi de farklı sinemayı düşünüyordu.", question:"Burada ne oldu?", options:["İkisi de birbirine yalan söyledi","İkisi konuşurken aynı şeyi farklı anladılar, bir yanlış anlama oldu","Biri diğerine hile yaptı"], correct:1, explain:"İki taraf da aynı konuşmadan farklı bir anlam çıkarmış, kimse kasıtlı bir şey yapmamıştır. Yanlış anlamalar genelde bir ayrıntının netleştirilmemesinden kaynaklanır."},
+{skill:"İkna", scenario:"Bir satıcı müşteriye 'Bu ayakkabı hem çok rahat hem de şu an indirimde, kaçırmayın derim' diyor.", question:"Satıcının amacı nedir?", options:["Müşteriyi ürünü almaya yönlendirmek, ikna etmek","Müşteriye şaka yapmak","Müşteriyi kandırıp hile yapmak"], correct:0, explain:"Satıcı, ürünün olumlu özelliklerini vurgulayarak müşteriyi satın almaya yönlendirmeye çalışıyor. İkna, mantıklı sebepler sunarak birini bir karara yönlendirmektir."},
+{skill:"İğneleme", scenario:"Sınavdan çok düşük not alan arkadaşına biri 'Aa tebrikler, harika bir başarı' der ama yüzünde alaycı bir gülümseme vardır.", question:"Bu söz ne anlama geliyor?", options:["Kişi gerçekten arkadaşını tebrik ediyor","Kişi söylediğinin tam tersini düşünüyor ve hafif alay ederek eleştiriyor","Kişi arkadaşına ima yapıyor"], correct:1, explain:"Söylenen kelimeler olumlu görünse de ton ve bağlam, kişinin aslında tersini düşündüğünü gösterir. İğnelemeyi anlamak için sadece kelimelere değil tona da bakmak gerekir."},
+{skill:"Metafor", scenario:"Bir yazar zor bir dönem için 'Hayatım o dönem bir fırtınaydı' yazmış.", question:"Yazar ne anlatmak istiyor?", options:["O dönem gerçek bir fırtına yaşadığını","O dönemin çok zorlu ve karışık geçtiğini, doğrudan söylemek yerine benzetme yapmış","O dönem hava çok kötüydü"], correct:1, explain:"Yazar, zorlu bir yaşam dönemini doğrudan anlatmak yerine, onu bir fırtınaya benzeterek anlatmıştır. Metaforlar soyut duyguları daha çarpıcı hale getirir."},
+{skill:"Yalan", scenario:"Selin sınav kağıdını erken teslim etmek istemedi. Öğretmenine 'Kalemim kırıldı' dedi ama kalemi sağlamdı, sadece daha çok zamana ihtiyacı vardı.", question:"Selin ne yaptı?", options:["Beyaz yalan söyledi, öğretmenini üzmek istemedi","Yalan söyledi, kendi çıkarı için gerçek olmayan bir mazeret uydurdu","Şaka yaptı, ciddi değildi"], correct:1, explain:"Selin, kendi işine geldiği için gerçek olmayan bir sebep uydurmuştur. Beyaz yalandan farkı, başkasını korumak değil kendi çıkarını gözetmesidir."},
+{skill:"Yalan", scenario:"Can okula geç kaldı, öğretmenine 'Otobüs bozuldu' dedi. Oysa aslında geç uyanmıştı.", question:"Can ne yaptı?", options:["Gerçeği söyledi","Kendi hatasını gizlemek için gerçek olmayan bir mazeret uydurdu, yalan söyledi","Öğretmenine iğneleme yaptı"], correct:1, explain:"Can, kendi hatasını gizlemek için gerçek dışı bir sebep uydurmuştur. Bu bir yalandır."},
+{skill:"Yalan", scenario:"Berk, arkadaşının en sevdiği oyuncağını yanlışlıkla kaybetti. Arkadaşı sorunca 'Ben hiç almadım ki' dedi, oysa oyuncağı o almıştı.", question:"Berk ne yaptı?", options:["Yalan söyledi, sorumluluktan kaçmak için gerçeği inkar etti","Yanlış anladı","Beyaz yalan söyledi, arkadaşını korumak istedi"], correct:0, explain:"Berk, kendi hatasının sorumluluğunu almamak için gerçeği inkar etmiştir. Bu, kendini korumaya yönelik doğrudan bir yalandır."},
+{skill:"Beyaz yalan", scenario:"Nine yeni bir kazak örüp torununa hediye etti. Torun rengi hiç sevmedi ama 'Çok güzel olmuş nine, teşekkür ederim' dedi.", question:"Torun neden böyle söyledi?", options:["Kazağı gerçekten çok beğendi","Ninesini üzmemek için gerçek düşüncesini söylemedi, beyaz yalan söyledi","Ninesiyle şaka yapıyordu"], correct:1, explain:"Torun, ninesinin emeğini incitmemek için gerçek düşüncesini söylemek yerine nazik bir şey söylemiştir. Bu bir beyaz yalandır."},
+{skill:"Beyaz yalan", scenario:"Arkadaşı yeni saçını kestirdi, sonucu pek beğenmedi ama arkadaşına 'Yakışmış, çok güzel olmuş' dedi.", question:"Bu söylenen söz nedir?", options:["Bir gaf","Bir beyaz yalan, arkadaşını üzmemek için söylenmiş","Bir ima"], correct:1, explain:"Kişi gerçek düşüncesini söylemek yerine, arkadaşının duygusunu korumak için nazik bir şey söylemiştir."},
+{skill:"Beyaz yalan", scenario:"Misafirlikte yemek pek lezzetli değildi ama ev sahibine ayrılırken 'Elinize sağlık, çok güzel olmuş' dendi.", question:"Bu neden söylendi?", options:["Ev sahibini kırmamak, onun emeğine saygı göstermek için","Gerçek düşünce bu olduğu için","Ev sahibiyle dalga geçmek için"], correct:0, explain:"Misafir, ev sahibinin emeğine saygı göstermek için gerçek düşüncesini söylememeyi tercih etmiştir."},
+{skill:"İkna", scenario:"Öğrenci öğretmenine 'Ödev süresini bir gün uzatırsanız daha kaliteli bir çalışma teslim ederim, söz veriyorum' diyor.", question:"Öğrenci ne yapıyor?", options:["Öğretmenine yalan söylüyor","Öğretmenini bir karara yönlendirmeye, ikna etmeye çalışıyor","Öğretmenine iğneleme yapıyor"], correct:1, explain:"Öğrenci, mantıklı bir sebep sunarak öğretmenini isteğini kabul etmeye yönlendirmeye çalışıyor. Bu bir ikna örneğidir."},
+{skill:"İkna", scenario:"Bir arkadaş diğerine 'Bu kitabı oku, hem çok sürükleyici hem de senin sevdiğin türde, kesin beğenirsin' diyor.", question:"Arkadaşı ne yapıyor?", options:["Kitabı okumaya ikna etmeye çalışıyor, olumlu yönlerini anlatıyor","Kitap hakkında yalan söylüyor","Arkadaşıyla şaka yapıyor"], correct:0, explain:"Kişi, kitabın olumlu özelliklerini sıralayarak arkadaşını bu kitabı okumaya yönlendirmeye çalışıyor."},
+{skill:"Yanlış anlama", scenario:"Anne 'Masayı topla' dedi, çocuk masadaki kitapları toplayıp odasına götürdü ama anne aslında yemek masasını temizlemesini istemişti.", question:"Burada ne oldu?", options:["Çocuk anneyi kandırmaya çalıştı","Çocuk söyleneni farklı yorumladı, kasıtlı bir şey yapmadı, bir yanlış anlama oldu","Çocuk anneye hile yaptı"], correct:1, explain:"'Masa' kelimesi belirsiz bırakıldığı için çocuk farklı bir masayı düşünmüş ve kasıtsız bir hata yapmıştır."},
+{skill:"Yanlış anlama", scenario:"Arkadaşı 'Yarın erken gel' dedi, biri bunu saat 8 sandı, diğeri saat 9'da geldiğini düşündü. İkisi de farklı saat anlamıştı ve buluşamadılar.", question:"Burada ne oldu?", options:["Biri diğerine yalan söyledi","İkisi de aynı sözden farklı bir anlam çıkardı, bir yanlış anlama yaşandı","Biri diğerine blöf yaptı"], correct:1, explain:"'Erken' kelimesi net bir saat belirtmediği için iki taraf da farklı bir anlam çıkarmıştır, kimsenin kötü niyeti yoktur."},
+{skill:"Blöf", scenario:"Satranç oynarken biri kaybediyor olmasına rağmen kendinden emin bir ifadeyle 'Az sonra seni mat edeceğim, hazırlıklı ol' diyor.", question:"Bu kişi ne yapıyor?", options:["Blöf yapıyor, gerçek durumun tersini göstererek rakibini yanıltmaya çalışıyor","Gerçeği söylüyor","Rakibine iğneleme yapıyor"], correct:0, explain:"Kişi, gerçekte kaybediyor olmasına rağmen güçlüymüş gibi görünerek rakibini kararsız bırakmaya çalışıyor."},
+{skill:"Blöf", scenario:"Parkta yarışırken çok yorgun olan bir çocuk 'Ben hiç yorulmadım, seni kolayca geçerim' diyor rakibini caydırmak için.", question:"Bu çocuk ne yapıyor?", options:["Blöf yapıyor, olduğundan güçlü görünmeye çalışıyor","Gerçeği söylüyor, hiç yorulmadı","Rakibiyle şaka yapıyor"], correct:0, explain:"Çocuk gerçekte yorgun olduğu halde, rakibini caydırmak için tam tersini iddia ediyor."},
+{skill:"Hile", scenario:"Oyun oynarken biri, kurallara aykırı olarak zar atarken zarı gizlice değiştiriyor.", question:"Bu kişi ne yapıyor?", options:["Hile yapıyor, kurallara uymadan haksız avantaj elde ediyor","Blöf yapıyor","Şaka yapıyor"], correct:0, explain:"Kişi, oyunun kurallarını gizlice çiğneyerek kendine haksız bir avantaj sağlamaya çalışıyor."},
+{skill:"Hile", scenario:"Bir öğrenci ödevini kendisi yapmak yerine internetten kopyalayıp kendi ödeviymiş gibi teslim ediyor.", question:"Bu ne tür bir davranış?", options:["Hile, çünkü kuralları çiğneyerek haksız bir sonuç elde ediyor","İkna","Yanlış anlama"], correct:0, explain:"Öğrenci, başkasının emeğini kendi emeğiymiş gibi göstererek sistemi haksız yere kendi lehine kullanmıştır."},
+{skill:"Şaka", scenario:"Arkadaşı 'Bugün o kadar acıktım ki bir fil yiyebilirim' dedi, herkes güldü çünkü abartılı ve komik bir söz.", question:"Bu söz nedir?", options:["Bir yalan, çünkü gerçek değil","Bir şaka, abartılı ve komik olduğu belli, kimseyi kandırma amacı yok","Bir gaf"], correct:1, explain:"Söz açıkça abartılı ve gerçek dışı olduğu için kimse buna inanmaz, amaç sadece güldürmektir."},
+{skill:"Şaka", scenario:"Sınıf arkadaşları birbirine komik lakaplar takıp gülüşüyor, kimse kırılmıyor, herkes eğleniyor.", question:"Burada ne oluyor?", options:["Şaka yapılıyor, karşılıklı eğlenmek amaçlanıyor","İğneleme yapılıyor","Gaf yapılıyor"], correct:0, explain:"Amaç eğlenmek ve gülmek olduğu için, kimse kırılmadığı sürece bu bir şaka olarak kalır."},
+{skill:"Şaka", scenario:"Biri arkadaşına 'Sen o kadar yavaş yürüyorsun ki salyangoz seni geçti' dedi, ikisi de gülüyor.", question:"Bu söz ne amaçla söylendi?", options:["Arkadaşını küçük düşürmek için","Eğlenmek ve güldürmek için, kötü niyet yok","Arkadaşını kırmak için"], correct:1, explain:"Abartılı bir benzetmeyle güldürmek amaçlanmış, iki taraf da bundan keyif almıştır."},
+{skill:"Eşek şakası", scenario:"Arkadaşlar bir kutuya yapay örümcek koyup arkadaşlarına 'Aç bak içinde hediye var' dediler, kutuyu açınca arkadaşı korkup zıpladı, sonra hep birlikte güldüler.", question:"Bu ne tür bir şakadır?", options:["Beyaz yalan","Eşek şakası, önceden haber verilmeden yapılan sürpriz bir şaka","Blöf"], correct:1, explain:"Kişiye önceden haber verilmeden, onu şaşırtacak küçük bir tuzak hazırlanmıştır. Amaç eğlenmektir."},
+{skill:"Eşek şakası", scenario:"Biri arkadaşının telefonunun dilini farklı bir dile ayarlayıp onu şaşırttı, sonra bunun şaka olduğunu söyledi.", question:"Bu davranış nedir?", options:["Hile","Eşek şakası, arkadaşını şaşırtmak için önceden haber vermeden yapılan bir şaka","Gaf"], correct:1, explain:"Kişi arkadaşını şaşırtmak için önceden habersiz küçük bir sürpriz hazırlamış, sonra gerçeği açıklamıştır."},
+{skill:"Karşıt duygular", scenario:"Emre yeni okula başlıyor, hem yeni arkadaşlar edineceği için heyecanlı hem de eski arkadaşlarından ayrılacağı için üzgün.", question:"Emre'de neler oluyor?", options:["Emre kararsız olduğu için yalan söylüyor","Emre aynı anda birbirine zıt iki duygu birden hissediyor","Emre kimseyi dinlemiyor"], correct:1, explain:"Bir durumun hem iyi hem zor bir yanı olduğunda, kişi aynı anda hem olumlu hem olumsuz duygular hissedebilir."},
+{skill:"Karşıt duygular", scenario:"Bir çocuk evcil hayvanını başka bir aileye vermek zorunda kalıyor; hayvanın iyi bakılacağını bildiği için biraz rahat, ama ayrılık nedeniyle de üzgün hissediyor.", question:"Bu çocukta neler oluyor?", options:["Çocuk aynı anda hem olumlu hem olumsuz duygular hissediyor","Çocuk yalan söylüyor","Çocuk şaka yapıyor"], correct:0, explain:"Aynı olay hem güven verici hem üzücü bir yön taşıyabilir, bu yüzden iki farklı duygu bir arada yaşanabilir."},
+{skill:"Karşıt duygular", scenario:"Bir öğrenci mezun oluyor, hem yeni bir hayata başlayacağı için mutlu hem de arkadaşlarından ayrılacağı için hüzünlü.", question:"Bu durumda ne yaşanıyor?", options:["Öğrenci ikna edilmeye çalışılıyor","Öğrenci aynı anda birbirine zıt iki duygu hissediyor","Öğrenci yanlış anlıyor"], correct:1, explain:"Mezuniyet gibi büyük değişimler genellikle hem sevinç hem hüzün gibi zıt duyguları aynı anda getirebilir."},
+{skill:"İğneleme", scenario:"Ödevini unutan arkadaşına biri 'Vay, ne kadar da sorumlu birisin' der ama sesi alaycı bir tonda çıkar.", question:"Bu söz ne anlama geliyor?", options:["Kişi gerçekten arkadaşının sorumlu olduğunu düşünüyor","Kişi söylediğinin tersini kastederek hafifçe eleştiriyor, iğneleme yapıyor","Kişi arkadaşına ima yapıyor"], correct:1, explain:"Söylenen söz olumlu görünse de ton, kişinin gerçekte tam tersini düşündüğünü gösteriyor."},
+{skill:"İğneleme", scenario:"Yağmurlu bir günde şemsiyesiz kalan biri gökyüzüne bakıp 'Ne güzel bir hava, tam da şemsiyesiz çıkacak gündü' diyor.", question:"Bu söz ne anlatıyor?", options:["Kişi havayı gerçekten güzel buluyor","Kişi tam tersini kastederek durumdan rahatsızlığını dile getiriyor, iğneleme yapıyor","Kişi şaka yapıyor, herkes gülüyor"], correct:1, explain:"Kişi söylediğinin tam tersini düşünüyor; bu, rahatsızlığını dolaylı ve hafif alaycı bir şekilde ifade etme yoludur."},
+{skill:"İroni", scenario:"Bir yüzme öğretmeni havuzda düşüp boğulur gibi oldu.", question:"Bu durumda dikkat çeken şey nedir?", options:["Sıradan bir olay, dikkat çekici bir şey yok","Beklenenin tam tersi gerçekleşti, bu bir ironidir","Öğretmen kasıtlı olarak yalan söylüyor"], correct:1, explain:"Bir yüzme öğretmeninin suda zorlanması beklenenin tam tersidir; durumun kendisi şaşırtıcı bir zıtlık taşır."},
+{skill:"İroni", scenario:"Trafik polisinin arabası, kurallara aykırı bir şekilde park edilmiş halde bulundu.", question:"Bu durumda ne var?", options:["Beklenenin tam tersi bir durum, ironi var","Polis kasıtlı olarak yalan söylüyor","Bu bir gaf"], correct:0, explain:"Kuralları uygulaması gereken kişinin kuralı çiğnemesi, beklenenle gerçekleşen arasındaki şaşırtıcı zıtlıktır."},
+{skill:"İroni", scenario:"Diyetisyen olarak çalışan biri, çevresinde en çok tatlı yiyen kişi olarak tanınıyor.", question:"Burada ne dikkat çekiyor?", options:["Beklenen ile gerçek durum arasında bir zıtlık var, bu ironiktir","Diyetisyen yalan söylüyor","Bu bir metafor"], correct:0, explain:"Sağlıklı beslenme konusunda uzman olan birinin bunun tersini yapması, beklenenle gerçek arasındaki şaşırtıcı zıtlıktan kaynaklanır."},
+{skill:"İma", scenario:"Öğretmen sınıfa bakıp 'Bazı öğrencilerin ödevlerini kontrol etmemiz gerekecek galiba' diyor, doğrudan kimseyi işaret etmiyor ama ödev yapmayanlara bakıyor.", question:"Öğretmen ne yapıyor?", options:["Doğrudan bir şey söylemeden, kimin ödev yapmadığını dolaylı olarak belli ediyor, ima yapıyor","Sınıfa yalan söylüyor","Sınıfla şaka yapıyor"], correct:0, explain:"Öğretmen isteğini açıkça söylemek yerine dolaylı bir şekilde ifade ediyor, öğrencilerin bunu anlaması bekleniyor."},
+{skill:"İma", scenario:"Bir arkadaş masadaki boş tabağa bakıp 'Aç olan biri buradaymış galiba' diyor, doğrudan sormuyor ama kastı belli.", question:"Bu söz ne anlama geliyor?", options:["Kişi gerçekten kim olduğunu merak ediyor","Kişi dolaylı bir şekilde birinin çok yediğini ima ediyor","Kişi iğneleme yapıyor"], correct:1, explain:"Kişi düşüncesini doğrudan söylemek yerine dolaylı bir cümleyle ifade ediyor, karşı tarafın anlamasını bekliyor."},
+{skill:"İma", scenario:"Anne çocuğuna 'Saat çok geç oldu, yarın erken kalkacaktık hani' diyor, doğrudan 'yat artık' demeden uyumasını istiyor.", question:"Anne ne yapıyor?", options:["Çocuğuna doğrudan emir veriyor","İsteğini dolaylı bir şekilde ima ediyor","Çocuğuyla şaka yapıyor"], correct:1, explain:"Anne isteğini açıkça söylemek yerine dolaylı bir hatırlatmayla ifade ediyor, çocuğun bunu anlayıp uyumaya gitmesini bekliyor."},
+{skill:"Metafor", scenario:"Bir antrenör takımına 'Siz benim kalbimsiniz' diyor.", question:"Antrenör ne demek istiyor?", options:["Takım gerçekten onun kalbi","Takımı çok değerli bulduğunu, doğrudan söylemek yerine benzeterek anlatıyor","Takım onu üzüyor"], correct:1, explain:"Antrenör, takımına duyduğu değeri doğrudan söylemek yerine güçlü bir imgeyle anlatmıştır."},
+{skill:"Metafor", scenario:"Bir şair 'Zaman bir nehirdir, durmadan akar' yazıyor.", question:"Şair ne anlatmak istiyor?", options:["Zamanın gerçekten bir nehir olduğunu","Zamanın durmadan, geri dönüşsüz bir şekilde geçtiğini, benzeterek anlatıyor","Nehirlerin zamanla değiştiğini"], correct:1, explain:"Zaman kavramı soyut olduğu için, onu akıp giden bir nehre benzeterek daha çarpıcı hale getirmiştir."},
+{skill:"Benzetme", scenario:"'Bu çocuk aslan gibi cesur' deniyor.", question:"Bu cümlede ne yapılıyor?", options:["Çocuk gerçekten bir aslan","İki şey 'gibi' kelimesiyle açıkça karşılaştırılıyor, benzetme yapılıyor","Çocuğa iğneleme yapılıyor"], correct:1, explain:"'Gibi' kelimesiyle çocuğun cesareti aslanın cesaretine açıkça benzetilmiştir."},
+{skill:"Benzetme", scenario:"'Bulutlar pamuk gibi yumuşacık görünüyor' deniyor.", question:"Bu cümlede ne var?", options:["Bulutların gerçekten pamuktan yapıldığı anlatılıyor","İki şey 'gibi' kelimesiyle karşılaştırılıyor, benzetme yapılıyor","Bir gaf yapılıyor"], correct:1, explain:"Bulutların görünüşü, 'gibi' kelimesi kullanılarak pamuğa açıkça benzetilmiştir."},
+{skill:"Atasözü/deyim", scenario:"'Sona kalan dona kalır, hemen başlasan iyi olur' deniyor.", question:"Bu sözün anlamı nedir?", options:["Gerçekten soğukta donma tehlikesi olduğu anlatılıyor","İşi geciktirenlerin zarar görebileceğini anlatan bir atasözü kullanılıyor","Şaka yapılıyor"], correct:1, explain:"Kelimelerin gerçek anlamından farklı, işleri son ana bırakmanın sakıncalı olabileceğini anlatan yerleşik bir söz kullanılmıştır."},
+{skill:"Atasözü/deyim", scenario:"Biri bir sırrı istemeden açıklayınca 'Ağzından baklayı çıkardı' deniyor.", question:"Bu deyimin anlamı nedir?", options:["Kişi gerçekten ağzından bakla çıkardı","Kişinin sakladığı bir şeyi, sırrı istemeden söylediği anlatılıyor","Kişi yemek yiyor"], correct:1, explain:"Kelimelerin gerçek anlamı değil, toplumca kabul edilmiş ortak bir anlam taşır; burada bir sırrın istemeden açığa çıkması anlatılır."},
+{skill:"Atasözü/deyim", scenario:"'Bir elin nesi var, iki elin sesi var, beraber yaparsak daha kolay olur' deniyor.", question:"Bu sözün anlamı nedir?", options:["Ellerin ses çıkardığı anlatılıyor","Birlikte çalışmanın tek başına çalışmaktan daha kolay ve etkili olduğunu anlatan bir atasözü kullanılıyor","Bir gaf yapılıyor"], correct:1, explain:"Kelimelerin gerçek anlamından farklı olarak, dayanışmanın gücünü anlatan yerleşik bir söz kullanılmıştır."},
+{skill:"Gaf", scenario:"Yeni evlenen bir çifte biri 'Bebek ne zaman geliyor?' diye soruyor, çift henüz çocuk düşünmüyor ve bu soru karşısında utanıyorlar.", question:"Bu durumda ne oldu?", options:["Soruyu soran kişi kasıtlı olarak çifti kırmak istedi","Soruyu soran kişi düşünmeden, istemeden bir söz söyleyip karşı tarafı utandırdı, gaf yaptı","Soruyu soran kişi iğneleme yaptı"], correct:1, explain:"Kişinin kötü bir niyeti yoktur ama düşünmeden sorduğu soru, karşı tarafı rahatsız etmiş veya utandırmıştır."},
+{skill:"Gaf", scenario:"Saçları dökülmüş birine biri 'Neden saçını bu kadar kısa kestirdin?' diye soruyor, oysa kişi saçını kestirmemiş, dökülmüş ve bu soru onu üzüyor.", question:"Bu ne tür bir durumdur?", options:["Bir gaf, çünkü kişi bilmeden ve istemeden karşısındakini üzen bir söz söyledi","Bir iğneleme, kasıtlı olarak yapıldı","Bir blöf"], correct:0, explain:"Soruyu soran kişinin durumdan haberi yoktu ve kötü niyeti yoktu, ama sorusu istemeden karşı tarafı üzmüştür."},
+{skill:"Gaf", scenario:"Yeni bir iş bulan arkadaşına biri 'Eski işinden kovuldun mu?' diye soruyor, oysa arkadaşı kendi isteğiyle ayrılmıştı ve bu soru onu rahatsız ediyor.", question:"Bu durumda ne oldu?", options:["Soru soran kişi arkadaşına iğneleme yaptı","Soru soran kişi düşünmeden bir varsayımda bulunup istemeden karşısındakini rahatsız etti, gaf yaptı","Soru soran kişi arkadaşını ikna etmeye çalıştı"], correct:1, explain:"Kişi kötü niyetle değil, düşünmeden yaptığı bir varsayımla arkadaşını istemeden rahatsız etmiştir."}
+];
+
+function shuffle(arr){
+  const a = arr.slice();
+  for(let i=a.length-1;i>0;i--){
+    const j = Math.floor(Math.random()*(i+1));
+    [a[i],a[j]]=[a[j],a[i]];
+  }
+  return a;
+}
+
+let order = [];
+let current = 0;
+let score = 0;
+let streak = 0;
+let bestStreak = 0;
+let answered = false;
+let wrongBySkill = {};
+
+const startScreen = document.getElementById('start-screen');
+const gameScreen = document.getElementById('game-screen');
+const resultScreen = document.getElementById('result-screen');
+const scoreVal = document.getElementById('score-val');
+const streakVal = document.getElementById('streak-val');
+const partLabel = document.getElementById('part-label');
+const partBadge = document.getElementById('part-badge');
+const progressFill = document.getElementById('progress-fill');
+const progressText = document.getElementById('progress-text');
+const progressPct = document.getElementById('progress-pct');
+const scenarioText = document.getElementById('scenario-text');
+const questionText = document.getElementById('question-text');
+const optionsWrap = document.getElementById('options-wrap');
+const feedbackWrap = document.getElementById('feedback-wrap');
+const nextRow = document.getElementById('next-row');
+const nextBtn = document.getElementById('next-btn');
+const streakToast = document.getElementById('streak-toast');
+const streakToastText = document.getElementById('streak-toast-text');
+
+function startGame(){
+  order = shuffle(questions.map((_,i)=>i));
+  current = 0; score = 0; streak = 0; bestStreak = 0; wrongBySkill = {};
+  scoreVal.textContent = '0';
+  streakVal.textContent = '0';
+  startScreen.style.display = 'none';
+  resultScreen.style.display = 'none';
+  gameScreen.style.display = 'block';
+  renderQuestion();
+}
+
+function partName(idx){
+  if(idx < 20) return 'Bölüm 1';
+  if(idx < 40) return 'Bölüm 2';
+  return 'Final Bölümü';
+}
+
+function renderQuestion(){
+  answered = false;
+  const q = questions[order[current]];
+  const pct = Math.round((current/order.length)*100);
+  progressFill.style.width = pct + '%';
+  progressText.textContent = 'Soru ' + (current+1) + ' / ' + order.length;
+  progressPct.textContent = pct + '%';
+  const pn = partName(current);
+  partLabel.textContent = pn;
+  partBadge.textContent = pn;
+
+  scenarioText.textContent = q.scenario;
+  questionText.textContent = q.question;
+  optionsWrap.innerHTML = '';
+  feedbackWrap.innerHTML = '';
+  nextRow.style.display = 'none';
+
+  const letters = ['A','B','C'];
+  q.options.forEach((opt, idx) => {
+    const btn = document.createElement('button');
+    btn.className = 'opt-btn';
+    btn.innerHTML = '<span class="opt-letter">' + letters[idx] + '</span><span>' + opt + '</span>';
+    btn.onclick = () => selectAnswer(idx, q, btn);
+    optionsWrap.appendChild(btn);
+  });
+}
+
+function selectAnswer(idx, q, chosenBtn){
+  if(answered) return;
+  answered = true;
+  const buttons = optionsWrap.querySelectorAll('.opt-btn');
+  buttons.forEach((b,i)=>{
+    b.disabled = true;
+    if(i === q.correct) b.classList.add('is-correct');
+    else if(i === idx) b.classList.add('is-wrong');
+  });
+
+  const correct = idx === q.correct;
+  if(correct){
+    score += 10;
+    streak += 1;
+    if(streak > bestStreak) bestStreak = streak;
+    if(streak > 0 && streak % 5 === 0) showStreakToast(streak);
+  } else {
+    streak = 0;
+    wrongBySkill[q.skill] = (wrongBySkill[q.skill] || 0) + 1;
+  }
+  scoreVal.textContent = score;
+  streakVal.textContent = streak;
+
+  const fb = document.createElement('div');
+  fb.className = 'feedback ' + (correct ? 'correct' : 'wrong');
+  fb.innerHTML =
+    '<div class="feedback-skill">Beceri: ' + q.skill + '</div>' +
+    '<div class="feedback-title">' + (correct ? 'Doğru' : 'Bu sefer olmadı') + '</div>' +
+    '<div>' + q.explain + '</div>';
+  feedbackWrap.appendChild(fb);
+
+  nextRow.style.display = 'flex';
+  nextBtn.textContent = (current === order.length - 1) ? 'Sonucu gör →' : 'Sonraki sahne →';
+  nextBtn.onclick = () => {
+    current++;
+    if(current >= order.length) showResult();
+    else renderQuestion();
+  };
+}
+
+function showStreakToast(n){
+  streakToastText.textContent = n + ' doğru üst üste';
+  streakToast.classList.add('show');
+  setTimeout(()=>{ streakToast.classList.remove('show'); }, 1800);
+}
+
+function showResult(){
+  gameScreen.style.display = 'none';
+  resultScreen.style.display = 'block';
+  document.getElementById('final-score').textContent = score;
+  document.getElementById('final-den').textContent = '/ ' + (order.length*10) + ' puan';
+
+  const correctCount = order.length - Object.values(wrongBySkill).reduce((a,b)=>a+b,0);
+  const ratio = correctCount / order.length;
+  let title, msg;
+  if(ratio === 1){ title = 'Mükemmel bir performans'; msg = 'Tüm sahnelerdeki ipuçlarını doğru okudun.'; }
+  else if(ratio >= 0.8){ title = 'Çok iyi bir performans'; msg = 'Çoğu ipucunu doğru okudun, birkaç beceri üzerinde kısa bir tekrar iyi olabilir.'; }
+  else if(ratio >= 0.5){ title = 'İyi bir başlangıç'; msg = 'Bazı beceriler henüz oturmamış olabilir, aşağıdaki listeyle birlikte tekrar etmek faydalı olur.'; }
+  else { title = 'Tekrar için iyi bir fırsat'; msg = 'Bu sahneler biraz zorlayıcıydı, aşağıdaki becerileri birlikte tekrar etmek iyi olur.'; }
+  document.getElementById('result-title').textContent = title;
+  document.getElementById('result-msg').textContent = msg;
+
+  const reviewList = document.getElementById('review-list');
+  reviewList.innerHTML = '';
+  const entries = Object.entries(wrongBySkill).sort((a,b)=>b[1]-a[1]);
+  if(entries.length === 0){
+    reviewList.innerHTML = '<div class="all-good">Tekrar edilmesi gereken bir beceri görünmüyor.</div>';
+  } else {
+    entries.forEach(([skill, count])=>{
+      const row = document.createElement('div');
+      row.className = 'review-row';
+      row.innerHTML = '<span>' + skill + '</span><span class="review-count">' + count + ' yanlış</span>';
+      reviewList.appendChild(row);
+    });
+  }
+}
+
+function restartGame(){
+  startGame();
+}
+</script>
+</body>
+</html>
